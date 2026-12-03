@@ -870,7 +870,7 @@
           <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:18px;">
             <button type="button" class="btn-primary" id="submitBackendBtn">Send Direct Inquiry ✓</button>
             <button type="button" class="btn-outline" id="copyBriefBtn">Copy Brief</button>
-            <a id="mailtoDispatchBtn" href="mailto:pritamnagar@example.com" class="btn-outline">Email ↗</a>
+            <a id="mailtoDispatchBtn" href="https://mail.google.com/mail/?view=cm&fs=1&to=pritamnagar2211@gmail.com" target="_blank" rel="noopener" class="btn-outline">Gmail ↗</a>
           </div>
         </div>
       </div>
@@ -1456,13 +1456,16 @@
       const mailtoBtn = document.getElementById('mailtoDispatchBtn');
       const apiSubmitStatus = document.getElementById('apiSubmitStatus');
 
+      const OWNER_EMAIL = 'pritamnagar2211@gmail.com';
+
       function updateBrief() {
         const name = senderName.value.trim() || '[Your Name / Org]';
         const email = senderEmail.value.trim() || '[Your Email]';
         const msg = senderMsg.value.trim() || 'Interested in discussing Data Analytics, BI Dashboarding, or Full-Stack Web Development.';
-        const brief = `TO: Pritam Nagar (NIT Bhopal)\nTRACK: ${selectedScope}\nFROM: ${name} (${email})\n\nMESSAGE:\n${msg}`;
+        const subject = `${selectedScope} — ${name}`;
+        const brief = `TO: Pritam Nagar (${OWNER_EMAIL})\nTRACK: ${selectedScope}\nFROM: ${name} (${email})\n\nMESSAGE:\n${msg}`;
         liveBriefText.textContent = brief;
-        mailtoBtn.href = `mailto:pritamnagar@example.com?subject=${encodeURIComponent(selectedScope + ' — ' + name)}&body=${encodeURIComponent(brief)}`;
+        mailtoBtn.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(OWNER_EMAIL)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(brief)}`;
       }
       document.querySelectorAll('.scope-pill').forEach(pill => {
         pill.addEventListener('click', () => {
@@ -1474,22 +1477,25 @@
       });
       [senderName, senderEmail, senderMsg].forEach(el => el.addEventListener('input', updateBrief));
 
-      document.getElementById('submitBackendBtn').addEventListener('click', async () => {
+      const submitBackendBtn = document.getElementById('submitBackendBtn');
+      submitBackendBtn.addEventListener('click', async () => {
         const name = senderName.value.trim();
         const email = senderEmail.value.trim();
         const message = senderMsg.value.trim();
         if (!name || !email) {
-          apiSubmitStatus.textContent = '⚠️ Please enter your Name and Email first.';
+          apiSubmitStatus.textContent = '⚠️ Please enter your Name and Work Email first.';
           return;
         }
-        apiSubmitStatus.textContent = '⏳ Saving inquiry to backend...';
+        submitBackendBtn.disabled = true;
+        submitBackendBtn.textContent = 'Sending...';
+        apiSubmitStatus.textContent = '⏳ Saving inquiry to Pritam\'s database...';
         try {
           const res = await fetch(`${API_BASE}/api/inquiries`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ name, email, scope: selectedScope, message })
           });
-          if (!res.ok) throw new Error('Server offline');
+          if (!res.ok) throw new Error('Server error');
           const data = await res.json();
           apiSubmitStatus.textContent = `✅ Inquiry Saved! Reference ID: ${data.inquiry.id}`;
           senderName.value = '';
@@ -1497,7 +1503,10 @@
           senderMsg.value = '';
           updateBrief();
         } catch (_) {
-          apiSubmitStatus.textContent = 'ℹ️ Backend offline — click "Email ↗" or "Copy Brief" to send directly!';
+          apiSubmitStatus.textContent = '⚠️ Could not reach server — click "Gmail ↗" to send directly!';
+        } finally {
+          submitBackendBtn.disabled = false;
+          submitBackendBtn.textContent = 'Send Direct Inquiry ✓';
         }
       });
 
